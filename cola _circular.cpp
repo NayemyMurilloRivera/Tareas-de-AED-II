@@ -1,12 +1,12 @@
 #include <iostream>
 using namespace std;
-template<class t, int n = 10>
 
+template<class t, int n = 10>
 struct cola {
-    int n_elementos;
-    t* arrpr;
+    int num;
+    t* starr;
     t* head;
-    t* tail;
+    t* pot;
 
     cola();
     ~cola();
@@ -15,108 +15,131 @@ struct cola {
     bool push(t val);
     bool pop(t& val);
     void filita();
-
 };
-
-
 
 template<class t, int n>
 cola<t, n>::cola() {
-    n_elementos = n;
-    arrpr = new t[n_elementos]; // agregar y crear memoria segun el n de elementos
+    num = n;
+    starr = new t[num];
     head = nullptr;
-    tail = nullptr;
-
+    pot = nullptr;
 }
 
 template<class t, int n>
 cola<t, n>::~cola() {
-    delete[] arrpr;
-}
-
-template<class t, int n>
-bool cola<t, n>::lleno() {
-    return tail == arrpr + (n_elementos - 1);
+    delete[] starr;
 }
 
 template<class t, int n>
 bool cola<t, n>::vacio() {
-    return (tail == nullptr) && (head == nullptr); // !top (false) # por probar
+    return head == nullptr;
+}
+
+template<class t, int n>
+bool cola<t, n>::lleno() {
+    if (vacio()) return false;
+
+    t* next;
+    if (pot == starr + num - 1)
+        next = starr;
+    else
+        next = pot + 1;
+
+    if (next == head)
+        return true;
+    else
+        return false;
 }
 
 template<class t, int n>
 bool cola<t, n>::push(t val) {
-    if (vacio()) {
-        head = arrpr;
-        tail = arrpr;
-        *tail = val; // asignamos el valor que debe contener
+    if (lleno()) return false;
 
+    if (vacio()) {
+        head = starr;
+        pot = starr;
     }
     else {
-        if (lleno()) {
-            return true;
-        }
-        else {
-            tail++;
-
-        }
-        *tail = val;
-        return true;
+        if (pot == starr + num - 1)
+            pot = starr;
+        else
+            pot = pot + 1;
     }
+
+    *pot = val;
+    return true;
 }
 
 template<class t, int n>
 bool cola<t, n>::pop(t& val) {
-    if (vacio()) {
-        return false;
-    }
+    if (vacio()) return false;
+
     val = *head;
-    head++;
 
-    if (head == tail){
+    if (head == pot) {
         head = nullptr;
-        tail = nullptr;
-
+        pot = nullptr;
     }
     else {
-        head++;
-
+        if (head == starr + num - 1)
+            head = starr;
+        else
+            head = head + 1;
     }
 
     return true;
-
 }
 
 template<class t, int n>
 void cola<t, n>::filita() {
-    t* aux = nullptr;
-    aux = head;
-    while (aux != tail+1){
-        if (vacio()) { 
-            return ;
-        }
-        cout << *aux << "-";
-        aux++;
+    if (vacio()) {
+        cout << "\nCola vacia\n";
+        return;
+    }
+    int cnt = 0;
+    t* aux = head;
+    while (true) {
+        cnt++;
+        if (aux == pot)
+            break;
+        if (aux == starr + num - 1)
+            aux = starr;
+        else
+            aux = aux + 1;
     }
 
+    t* imprimir = pot;
+    for (int i = 0; i < cnt; i++) {
+        cout << *imprimir;
+        if (i < cnt - 1)
+            cout << "-";
 
+        if (imprimir == starr)
+            imprimir = starr + num - 1;
+        else
+            imprimir = imprimir - 1;
+    }
+    cout << endl;
 }
 
+int main() {
+    cola<int, 10> colita;
 
-int main()
-{
-    cola <int, 20> p;
-    p.push(2);
-    p.push(1);
-    p.push(3);
-    p.push(4);
-    p.filita();
+    for (int i = 1; i <= 10; i++)
+        colita.push(i);
+    colita.filita(); 
+
     int x;
-    while(p.pop(x)){
-        cout << "Se elimino" << x;
-    }
-    p.filita();
-    p.push(2);
-    p.filita();
+ 
+    colita.pop(x);
+    colita.pop(x);
+    colita.pop(x);
 
+   
+    colita.push(0);
+    colita.push(-1);
+    colita.push(-2);
+    colita.filita(); 
+
+    return 0;
 }
